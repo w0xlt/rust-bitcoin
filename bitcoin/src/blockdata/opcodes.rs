@@ -442,6 +442,13 @@ pub static OP_NOP2: All = OP_CLTV;
 /// Previously called OP_NOP3.
 pub static OP_NOP3: All = OP_CSV;
 
+/// Bitcoin Inquisition/BIP349 alias for `OP_SUCCESS203`.
+pub static OP_INTERNALKEY: All = OP_RETURN_203;
+/// Bitcoin Inquisition/BIP348 alias for `OP_SUCCESS204`.
+pub static OP_CHECKSIGFROMSTACK: All = OP_RETURN_204;
+/// Bitcoin Inquisition/BIP446 alias for `OP_SUCCESS206`.
+pub static OP_TEMPLATEHASH: All = OP_RETURN_206;
+
 /// Broad categories of opcodes with similar behavior.
 #[derive(Copy, Clone, PartialEq, Eq, Debug)]
 pub enum Class {
@@ -551,9 +558,29 @@ mod tests {
 
     #[test]
     fn formatting_works() {
-            let op = all::OP_NOP;
-            let s = format!("{:>10}", op);
-            assert_eq!(s, "    OP_NOP");
+        let op = all::OP_NOP;
+        let s = format!("{:>10}", op);
+        assert_eq!(s, "    OP_NOP");
+    }
+
+    #[test]
+    fn inquisition_bip448_aliases() {
+        use crate::script::Builder;
+
+        assert_eq!(OP_INTERNALKEY.to_u8(), 0xcb);
+        assert_eq!(OP_CHECKSIGFROMSTACK.to_u8(), 0xcc);
+        assert_eq!(OP_TEMPLATEHASH.to_u8(), 0xce);
+
+        let script = Builder::new()
+            .push_opcode(OP_TEMPLATEHASH)
+            .push_opcode(OP_INTERNALKEY)
+            .push_opcode(OP_CHECKSIGFROMSTACK)
+            .into_script();
+        assert_eq!(script.as_bytes(), &[0xce, 0xcb, 0xcc]);
+
+        assert_eq!(OP_INTERNALKEY.classify(ClassifyContext::TapScript), Class::SuccessOp);
+        assert_eq!(OP_CHECKSIGFROMSTACK.classify(ClassifyContext::TapScript), Class::SuccessOp);
+        assert_eq!(OP_TEMPLATEHASH.classify(ClassifyContext::TapScript), Class::SuccessOp);
     }
 
     #[test]
