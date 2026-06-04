@@ -26,7 +26,7 @@ rustdoc-args = ["--cfg", "docsrs"]
 [dependencies]
 internals = { path = "../internals", package = "bitcoin-private", version = "0.1.0" }
 
-core2 = { version = "0.3.0", default_features = false, optional = true }
+core2 = { package = "core3", version = "0.1.2", default-features = false, optional = true }
 # Only enable this if you explicitly do not want to use "std", otherwise enable "serde-std".
 serde = { version = "1.0", default-features = false, optional = true }
 # Do NOT use this as a feature! Use the `schemars` feature instead. Can only be used with "std" enabled.
